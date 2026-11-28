@@ -51,3 +51,77 @@ export async function adjustStock(stockId, delta) {
 export function isLow(row) {
   return row.quantity === 0 || (row.low_threshold != null && row.quantity <= row.low_threshold);
 }
+
+// 一覧などに出す在庫の状態（0 個は「在庫切れ」、しきい値以下は「残りわずか」）
+export function stockLabel(row) {
+  if (row.quantity === 0) return '在庫切れ';
+  if (isLow(row)) return '残りわずか';
+  return '';
+}
+
+export async function getStock(stockId) {
+  const { data, error } = await supabase.from('stock_view').select('*').eq('stock_id', stockId).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+// この部品が置いてある場所の一覧
+export async function listStockOfPart(partId) {
+  const { data, error } = await supabase
+    .from('stock_view')
+    .select('stock_id, location_id, location_path, quantity')
+    .eq('part_id', partId)
+    .order('location_path');
+  if (error) throw error;
+  return data;
+}
+
+export async function getPart(partId) {
+  const { data, error } = await supabase.from('parts').select('*, categories(name)').eq('id', partId).single();
+  if (error) throw error;
+  return data;
+}
+
+// RLS で弾かれた更新・削除はエラーにならず 0 行になるので、その場合は権限エラーにする
+function expectRows(data, message = 'この操作をする権限がありません。') {
+  if (!data || data.length === 0) throw new Error(message);
+}
+
+export async function updatePart(partId, fields) {
+  const { data, error } = await supabase.from('parts').update(fields).eq('id', partId).select('id');
+  if (error) throw error;
+  expectRows(data);
+}
+
+export async function updateStock(stockId, fields) {
+  const { data, error } = await supabase.from('stock').update(fields).eq('id', stockId).select('id');
+  if (error) {
+    if (error.code === '23505') throw new Error('移動先の場所には、すでに同じ部品が登録されています。');
+    throw error;
+  }
+  expectRows(data);
+}
+
+// 在庫（この場所にある分）だけを消す。部品の情報は残る
+export async function removeStock(stockId) {
+  const { data, error } = await supabase.from('stock').delete().eq('id', stockId).select('id');
+  if (error) throw error;
+  expectRows(data);
+}
+
+// 部品を削除する（すべての場所の在庫も一緒に消える）。管理者のみ
+export async function deletePart(partId) {
+  const { data, error } = await supabase.from('parts').delete().eq('id', partId).select('id');
+  if (error) throw error;
+  expectRows(data, '部品の削除は管理者だけができます。');
+}
+
+// 場所を削除する。部品や下の場所が残っているときは DB が拒否する。管理者のみ
+export async function deleteLocation(locationId) {
+  const { data, error } = await supabase.from('locations').delete().eq('id', locationId).select('id');
+  if (error) {
+    if (error.code === '23503') throw new Error('この場所には部品か下の場所が残っています。先に移動してください。');
+    throw error;
+  }
+  expectRows(data, '場所の削除は管理者だけができます。');
+}

@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { supabase } from './lib/supabase.js';
+  import { role } from './lib/role.svelte.js';
   import Login from './routes/Login.svelte';
   import PartsList from './routes/PartsList.svelte';
   import Locations from './routes/Locations.svelte';
@@ -22,10 +23,12 @@
   async function checkMember() {
     if (!session) {
       member = null;
+      role.admin = false;
       return;
     }
-    const { data, error } = await supabase.rpc('is_member');
-    member = !error && data === true;
+    const [m, a] = await Promise.all([supabase.rpc('is_member'), supabase.rpc('is_admin')]);
+    role.admin = !a.error && a.data === true;
+    member = !m.error && m.data === true;
   }
 
   onMount(() => {

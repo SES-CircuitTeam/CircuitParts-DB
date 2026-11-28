@@ -119,6 +119,42 @@ nav.tabs button.active {
   text-align: center;
   font-size: 1.8rem;
   font-weight: 600;
+  line-height: 1.2;
+}
+.stepper .qty-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+/* 削除など取り消せない操作 */
+.danger-zone {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--pico-muted-border-color);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.danger-zone > * {
+  margin: 0;
+}
+button.danger-button {
+  --pico-background-color: var(--pico-del-color);
+  --pico-border-color: var(--pico-del-color);
+  --pico-color: #fff;
+}
+button.outline.danger-button {
+  --pico-background-color: transparent;
+  --pico-color: var(--pico-del-color);
+}
+dialog article footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+dialog article footer button {
+  margin: 0;
 }
 
 .row {
@@ -128,4 +164,9 @@ nav.tabs button.active {
 }
 .row > * {
   margin-bottom: 0;
+}
+
+.toggle {
+  margin: 0.8rem 0 0;
+  font-size: 0.9rem;
 }
