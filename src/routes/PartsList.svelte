@@ -10,7 +10,19 @@
   let error = $state('');
   let selected = $state(null);
   let adding = $state(false);
+  let notice = $state('');
   let timer;
+  let noticeTimer;
+
+  function closeAdd(savedName) {
+    adding = false;
+    if (savedName) {
+      notice = `「${savedName}」を登録しました`;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => (notice = ''), 4000);
+    }
+    load();
+  }
 
   async function load() {
     loading = true;
@@ -34,8 +46,9 @@
 {#if selected}
   <PartDetail row={selected} onback={() => { selected = null; load(); }} />
 {:else if adding}
-  <AddPart onclose={() => { adding = false; load(); }} />
+  <AddPart onclose={closeAdd} />
 {:else}
+  {#if notice}<div class="notice" role="status">{notice}</div>{/if}
   <div class="row">
     <input type="search" bind:value={q} oninput={onInput} placeholder="品番・名前・カテゴリで検索" />
     <button onclick={() => (adding = true)} style="white-space: nowrap">＋ 追加</button>

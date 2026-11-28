@@ -8,6 +8,38 @@ body {
 
 main.container {
   padding-top: 1rem;
+  max-width: 760px; /* PC で横に間延びしないように */
+}
+
+/* 入力例は入力済みの値と見分けがつくよう薄く斜体にする */
+input::placeholder,
+textarea::placeholder {
+  color: var(--pico-muted-color);
+  opacity: 0.55;
+  font-style: italic;
+}
+
+.req::after {
+  content: ' *';
+  color: var(--pico-del-color);
+}
+
+/* リンク風のボタン（戻る・ログアウトなど） */
+button.link {
+  all: unset;
+  cursor: pointer;
+  color: var(--pico-primary);
+}
+button.link:hover {
+  text-decoration: underline;
+}
+
+.notice {
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-ins-color);
+  color: #fff;
+  margin-bottom: 1rem;
 }
 
 .muted {
@@ -61,10 +93,11 @@ nav.tabs button {
   color: var(--pico-muted-color);
   padding: 0.2rem 1rem;
 }
-nav.tabs button .icon {
+nav.tabs button svg {
   display: block;
-  font-size: 1.3rem;
-  line-height: 1.4;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0 auto 0.1rem;
 }
 nav.tabs button.active {
   color: var(--pico-primary);

@@ -12,10 +12,11 @@
   let member = $state(null);
   let tab = $state('list');
 
+  // アイコンは SVG の path（24x24、線のみ）
   const tabs = [
-    { id: 'list', label: '一覧', icon: '☰' },
-    { id: 'scan', label: 'スキャン', icon: '⌗' },
-    { id: 'locations', label: '場所', icon: '⌂' },
+    { id: 'list', label: '一覧', icon: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01' },
+    { id: 'scan', label: 'スキャン', icon: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10' },
+    { id: 'locations', label: '場所', icon: 'M12 21s-6-5.3-6-10.5a6 6 0 0 1 12 0C18 15.7 12 21 12 21zM12 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z' },
   ];
 
   async function checkMember() {
@@ -67,13 +68,13 @@
       <Locations />
     {/if}
     <p class="muted" style="margin-top:2rem">
-      {session.user.email} ・ <a href="#logout" onclick={(e) => { e.preventDefault(); signOut(); }}>ログアウト</a>
+      {session.user.email} ・ <button class="link" onclick={signOut}>ログアウト</button>
     </p>
   </main>
   <nav class="tabs">
     {#each tabs as t}
       <button class:active={tab === t.id} onclick={() => (tab = t.id)}>
-        <span class="icon" aria-hidden="true">{t.icon}</span>{t.label}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg>{t.label}
       </button>
     {/each}
   </nav>

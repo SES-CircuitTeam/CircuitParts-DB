@@ -53,7 +53,7 @@
 </script>
 
 {#if selected}
-  <a href="#back" onclick={(e) => { e.preventDefault(); selected = null; }}>← 戻る</a>
+  <button class="link" onclick={() => (selected = null)}>← 戻る</button>
   <h3 style="margin-top: 1rem">{selected.path}</h3>
   <ul class="list">
     {#each items as r (r.stock_id)}
@@ -87,7 +87,7 @@
           {#each locations as l}<option value={String(l.id)}>{l.path}</option>{/each}
         </select>
       </label>
-      <label>名前 <input required bind:value={newName} placeholder="引き出し 3" /></label>
+      <label><span class="req">名前</span> <input required bind:value={newName} placeholder="例: 引き出し 3" /></label>
       <button type="submit" aria-busy={busy} disabled={busy}>追加</button>
     </form>
   </details>

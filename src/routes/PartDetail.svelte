@@ -26,7 +26,7 @@
   }
 </script>
 
-<a href="#back" onclick={(e) => { e.preventDefault(); onback(); }}>← 戻る</a>
+<button class="link" onclick={onback}>← 戻る</button>
 
 <hgroup style="margin-top: 1rem">
   <h3>{row.name}</h3>
