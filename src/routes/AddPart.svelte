@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { supabase } from '../lib/supabase.js';
-  import { listLocations, listCategories, ensureCategory } from '../lib/api.js';
+  import { listLocations, listCategories, ensureCategory, groupLocations } from '../lib/api.js';
 
   // onclose(savedName): 登録したときは部品名、戻るだけのときは引数なし
   let { onclose } = $props();
@@ -37,7 +37,7 @@
     if (!form.location_id) {
       e.location_id = locations.length
         ? '保管場所を選んでください'
-        : '場所がまだありません。「場所」タブで先に作成してください';
+        : '棚がまだありません。管理者に「場所」タブで棚を作成してもらってください';
     }
     if (!(Number(form.quantity) >= 0)) e.quantity = '0 以上の数を入力してください';
     if (form.low_threshold !== '' && !(Number(form.low_threshold) >= 0)) {
@@ -114,7 +114,11 @@
     <span class="req">保管場所</span>
     <select bind:value={form.location_id} onchange={() => clear('location_id')} aria-invalid={errors.location_id ? 'true' : undefined}>
       <option value="" disabled>選択してください</option>
-      {#each locations as l}<option value={String(l.id)}>{l.path}</option>{/each}
+      {#each groupLocations(locations) as g}
+        <optgroup label={g.label}>
+          {#each g.cells as c}<option value={String(c.id)}>{c.label}</option>{/each}
+        </optgroup>
+      {/each}
     </select>
     {#if errors.location_id}<small>{errors.location_id}</small>{/if}
   </label>

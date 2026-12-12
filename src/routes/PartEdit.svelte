@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { listLocations, listCategories, ensureCategory, getPart, updatePart, updateStock } from '../lib/api.js';
+  import { listLocations, listCategories, ensureCategory, getPart, updatePart, updateStock, groupLocations } from '../lib/api.js';
 
   // row: stock_view の 1 行。onclose(saved): 保存したら true
   let { row, onclose } = $props();
@@ -105,7 +105,11 @@
       <label>
         <span class="req">保管場所</span>
         <select bind:value={form.location_id} onchange={() => clear('location_id')} aria-invalid={errors.location_id ? 'true' : undefined}>
-          {#each locations as l}<option value={String(l.id)}>{l.path}</option>{/each}
+          {#each groupLocations(locations) as g}
+            <optgroup label={g.label}>
+              {#each g.cells as c}<option value={String(c.id)}>{c.label}</option>{/each}
+            </optgroup>
+          {/each}
         </select>
         {#if errors.location_id}<small>{errors.location_id}</small>{:else}<small>変えると、この在庫をその場所へ移動します</small>{/if}
       </label>

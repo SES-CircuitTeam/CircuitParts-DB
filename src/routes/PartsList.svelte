@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { searchStock, isLow, stockLabel } from '../lib/api.js';
+  import { searchStock, isLow, stockLabel, locationLabel } from '../lib/api.js';
   import PartDetail from './PartDetail.svelte';
   import AddPart from './AddPart.svelte';
 
@@ -68,7 +68,7 @@
 {:else}
   {#if notice}<div class="notice" role="status">{notice}</div>{/if}
   <div class="row">
-    <input type="search" bind:value={q} oninput={onInput} placeholder="品番・名前・カテゴリで検索" />
+    <input type="search" bind:value={q} oninput={onInput} placeholder="品番・名前・カテゴリ・場所（A-12 など）で検索" />
     <button onclick={() => (adding = true)} style="white-space: nowrap">＋ 追加</button>
   </div>
 
@@ -86,7 +86,7 @@
         <button class="item" onclick={() => (selected = r)}>
           <div class="title">{r.name}{#if r.part_number && r.part_number !== r.name}<span class="muted"> {r.part_number}</span>{/if}</div>
           <div class="muted" class:danger={isLow(r)}>
-            {r.location_path ?? '場所未設定'} ・ {r.quantity} 個{#if stockLabel(r)}（{stockLabel(r)}）{/if}
+            {locationLabel(r.location_path)} ・ {r.quantity} 個{#if stockLabel(r)}（{stockLabel(r)}）{/if}
           </div>
         </button>
       </li>

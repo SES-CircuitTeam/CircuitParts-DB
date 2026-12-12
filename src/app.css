@@ -170,3 +170,35 @@ dialog article footer button {
   margin: 0.8rem 0 0;
   font-size: 0.9rem;
 }
+
+/* 場所タブの棚とセル */
+.shelf {
+  margin-bottom: 1.2rem;
+}
+.shelf h4 {
+  margin: 0.4rem 0;
+}
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr));
+  gap: 0.4rem;
+}
+button.cell {
+  margin: 0;
+  padding: 0.45rem 0.2rem;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+button.cell small {
+  display: block;
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
+button.cell.empty {
+  --pico-background-color: transparent;
+  --pico-color: var(--pico-muted-color);
+  --pico-border-color: var(--pico-muted-border-color);
+}
+button.link.danger {
+  color: var(--pico-del-color);
+}

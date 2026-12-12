@@ -10,7 +10,7 @@ export async function searchStock(q, { locationId } = {}) {
   const s = sanitize(q ?? '');
   if (s) {
     query = query.or(
-      `name.ilike.%${s}%,part_number.ilike.%${s}%,manufacturer.ilike.%${s}%,category.ilike.%${s}%`,
+      `name.ilike.%${s}%,part_number.ilike.%${s}%,manufacturer.ilike.%${s}%,category.ilike.%${s}%,location_path.ilike.%${s}%`,
     );
   }
   if (locationId) query = query.eq('location_id', locationId);
@@ -19,10 +19,80 @@ export async function searchStock(q, { locationId } = {}) {
   return data;
 }
 
+// =========================================================
+// 保管場所：棚（いちばん上の場所、例 "A"）の下にセル（例 "A-12"）を並べる
+// =========================================================
+
+// 数字を数として比べる（A-2 が A-10 より前に来る）
+const collator = new Intl.Collator('ja', { numeric: true, sensitivity: 'base' });
+export const naturalCompare = (a, b) => collator.compare(a, b);
+
+// 画面に出す場所の名前。パスの最後だけ（"A › A-12" → "A-12"）
+export function locationLabel(path) {
+  return path ? path.split(' › ').at(-1) : '場所未設定';
+}
+
 export async function listLocations() {
-  const { data, error } = await supabase.from('location_paths').select('*').order('path');
+  const { data, error } = await supabase.from('location_paths').select('*');
   if (error) throw error;
-  return data;
+  return data.sort((a, b) => naturalCompare(a.path, b.path));
+}
+
+// 場所を棚ごとにまとめる。セルを持たない一番上の場所（旧データなど）は「その他」に入れる
+// 返り値: [{ shelf: 棚の行 | null, label, cells: [{ id, label, ... }] }]
+export function groupLocations(locations) {
+  const tops = locations.filter((l) => l.parent_id == null);
+  const groups = [];
+  const others = [];
+  for (const top of tops) {
+    const cells = locations
+      .filter((l) => l.parent_id === top.id)
+      .map((l) => ({ ...l, label: locationLabel(l.path) }))
+      .sort((a, b) => naturalCompare(a.label, b.label));
+    if (cells.length) groups.push({ shelf: top, label: `棚 ${top.path}`, cells });
+    else others.push({ ...top, label: top.path });
+  }
+  groups.sort((a, b) => naturalCompare(a.shelf.path, b.shelf.path));
+  if (others.length) groups.push({ shelf: null, label: 'その他', cells: others });
+  return groups;
+}
+
+// 場所ごとの部品の件数（location_id → 件数）
+export async function countStockByLocation() {
+  const { data, error } = await supabase.from('stock').select('location_id');
+  if (error) throw error;
+  const counts = {};
+  for (const r of data) counts[r.location_id] = (counts[r.location_id] ?? 0) + 1;
+  return counts;
+}
+
+// 棚と、そのセル <記号>-1 〜 <記号>-<count> を作る。管理者のみ
+// 同じ記号の棚がすでにあれば、足りないセルだけを足す（21 → 30 に増やすときなど）
+export async function createShelf(code, count) {
+  let { data: shelf, error } = await supabase
+    .from('locations')
+    .select('id')
+    .is('parent_id', null)
+    .eq('name', code)
+    .maybeSingle();
+  if (error) throw error;
+  if (!shelf) {
+    ({ data: shelf, error } = await supabase.from('locations').insert({ name: code }).select('id').single());
+    if (error) throw error;
+  }
+  const { data: existing, error: e2 } = await supabase.from('locations').select('name').eq('parent_id', shelf.id);
+  if (e2) throw e2;
+  const have = new Set(existing.map((l) => l.name));
+  const rows = [];
+  for (let i = 1; i <= count; i++) {
+    const name = `${code}-${i}`;
+    if (!have.has(name)) rows.push({ name, parent_id: shelf.id });
+  }
+  if (rows.length) {
+    const { error: e3 } = await supabase.from('locations').insert(rows);
+    if (e3) throw e3;
+  }
+  return rows.length;
 }
 
 export async function listCategories() {
@@ -124,4 +194,17 @@ export async function deleteLocation(locationId) {
     throw error;
   }
   expectRows(data, '場所の削除は管理者だけができます。');
+}
+
+// 棚をセルごと削除する。どれかのセルに部品が残っていれば DB が拒否する。管理者のみ
+export async function deleteShelf(shelfId, cellIds) {
+  if (cellIds.length) {
+    const { data, error } = await supabase.from('locations').delete().in('id', cellIds).select('id');
+    if (error) {
+      if (error.code === '23503') throw new Error('部品が残っているセルがあります。先に移動してください。');
+      throw error;
+    }
+    expectRows(data, '場所の削除は管理者だけができます。');
+  }
+  await deleteLocation(shelfId);
 }

@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { adjustStock, isLow, stockLabel, getStock, listStockOfPart, removeStock, deletePart } from '../lib/api.js';
+  import { adjustStock, isLow, stockLabel, locationLabel, getStock, listStockOfPart, removeStock, deletePart } from '../lib/api.js';
   import { role } from '../lib/role.svelte.js';
   import ConfirmDialog from '../lib/ConfirmDialog.svelte';
   import PartEdit from './PartEdit.svelte';
@@ -52,12 +52,12 @@
   function askRemove() {
     confirm = {
       title: 'この場所から外す',
-      message: `「${row.name}」を「${row.location_path}」から外します。ほかの場所の在庫と部品の情報は残ります。`,
+      message: `「${row.name}」を「${locationLabel(row.location_path)}」から外します。ほかの場所の在庫と部品の情報は残ります。`,
       okLabel: '外す',
       danger: true,
       run: async () => {
         await removeStock(row.stock_id);
-        onback(`「${row.name}」を「${row.location_path}」から外しました`);
+        onback(`「${row.name}」を「${locationLabel(row.location_path)}」から外しました`);
       },
     };
   }
@@ -108,9 +108,9 @@
 
   <article>
     <small class="muted">場所</small>
-    <div><strong>{row.location_path ?? '場所未設定'}</strong></div>
+    <div><strong>{locationLabel(row.location_path)}</strong></div>
     {#if others.length}
-      <small class="muted">ほかの場所: {others.map((p) => `${p.location_path}（${p.quantity} 個）`).join('、')}</small>
+      <small class="muted">ほかの場所: {others.map((p) => `${locationLabel(p.location_path)}（${p.quantity} 個）`).join('、')}</small>
     {/if}
   </article>
 
