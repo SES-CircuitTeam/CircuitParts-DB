@@ -1,5 +1,5 @@
 -- 無料プランの一時停止（1 週間アクセスが無いと止まる）を防ぐための関数
--- GitHub Actions（.github/workflows/keepalive.yml）が週 2 回呼ぶ
+-- GitHub Actions（.github/workflows/keepalive.yml）が 8 時間ごとに呼ぶ
 -- Supabase ダッシュボードの SQL Editor に貼り付けて実行する
 
 create or replace function public.keepalive()

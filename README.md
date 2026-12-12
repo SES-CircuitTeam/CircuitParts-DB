@@ -21,7 +21,7 @@
    insert into public.members (email, name, role) values ('you@example.com', '管理者', 'admin');
    ```
 4. [`supabase/migrations/002_keepalive.sql`](supabase/migrations/002_keepalive.sql) も実行する。
-   無料プランは 1 週間アクセスが無いと一時停止するので、GitHub Actions（`.github/workflows/keepalive.yml`）が週 2 回この関数を呼ぶ
+   無料プランは 7 日間の利用が少ないと一時停止するので、GitHub Actions（`.github/workflows/keepalive.yml`）が 8 時間ごとにこの関数を呼ぶ
 
 ### 2. Google ログインを有効にする
 

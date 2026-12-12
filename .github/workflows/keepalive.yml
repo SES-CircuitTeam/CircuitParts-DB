@@ -1,10 +1,11 @@
 name: Supabase keepalive
 
-# Supabase の無料プランは 1 週間アクセスが無いと一時停止するので、週 2 回 DB に問い合わせる
+# Supabase の無料プランは「7 日間の利用が少ない」と一時停止する。
+# 週 2 回では足りず 2026-12 に止まったので、1 日 3 回 DB に問い合わせる
 # 使う値はデプロイと同じ Actions Variables（VITE_SUPABASE_URL, VITE_SUPABASE_KEY）
 on:
   schedule:
-    - cron: '17 3 * * 1,4' # 月曜・木曜 12:17 JST
+    - cron: '17 */8 * * *' # 8 時間ごと（GitHub 側の都合で数時間遅れることがある）
   workflow_dispatch:
 
 permissions:
